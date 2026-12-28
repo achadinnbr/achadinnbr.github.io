@@ -17,6 +17,11 @@ const path = require('path');
 const NOTION_API_TOKEN = process.env.NOTION_API_TOKEN;
 const NOTION_DATABASE_ID = process.env.NOTION_DATABASE_ID;
 
+// --- Analytics (Umami Cloud, plano Hobby grátis) ---
+// Website ID público do site achadinnbr.github.io no Umami.
+// Vazio = contador desligado (nenhum script é emitido).
+const UMAMI_WEBSITE_ID = '1b9ecc91-1834-4ea0-8b49-1a47fdf50f06';
+
 if (!NOTION_API_TOKEN || !NOTION_DATABASE_ID) {
   console.error('❌ Variáveis NOTION_API_TOKEN e NOTION_DATABASE_ID são obrigatórias.');
   process.exit(1);
@@ -188,7 +193,10 @@ function renderLink(product) {
     ? `${product.codigo} - ${product.descricaoSite}`
     : product.descricaoSite;
 
-  return `      <a href="${escapeHtml(product.link)}" target="_blank" rel="noopener noreferrer" class="link-btn ${platform.class}">
+  const analyticsAttrs = UMAMI_WEBSITE_ID
+    ? ` data-umami-event="clique-produto" data-umami-event-codigo="${escapeHtml(product.codigo || '')}" data-umami-event-plataforma="${escapeHtml(product.plataforma)}"`
+    : '';
+  return `      <a href="${escapeHtml(product.link)}" target="_blank" rel="noopener noreferrer" class="link-btn ${platform.class}"${analyticsAttrs}>
         <span class="link-icon">
           <img src="${platform.logo}" alt="${platform.alt}" width="24" height="24">
         </span>
@@ -226,6 +234,7 @@ function renderPage(products) {
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="style.css">
+${UMAMI_WEBSITE_ID ? `  <script defer src="https://cloud.umami.is/script.js" data-website-id="${UMAMI_WEBSITE_ID}"></script>` : ''}
 </head>
 <body>
   <div class="container">
